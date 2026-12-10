@@ -1,4 +1,4 @@
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useMemo, useCallback, Suspense } from 'react';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import {
   AppView,
@@ -10,9 +10,11 @@ import {
 } from '@/src/types';
 import { useTheme } from '@/src/hooks/useTheme';
 import { usePlaces } from '@/src/hooks/usePlaces';
+import { useDiscoverPlaces } from '@/src/hooks/useDiscoverPlaces';
 import { AppHeader } from '@/src/components/layout/AppHeader';
 import { FilterToolbar } from '@/src/components/places/FilterToolbar';
 import { PinnedSwiper } from '@/src/components/places/PinnedSwiper';
+import { DiscoverStrip } from '@/src/components/places/DiscoverStrip';
 import { PlaceCard } from '@/src/components/places/PlaceCard';
 import { InteractiveMap } from '@/src/components/places/InteractiveMap';
 import { PlaceFormDialog } from '@/src/components/places/PlaceFormDialog';
@@ -21,6 +23,12 @@ import { Card } from '@/src/components/ui/card';
 import { Button } from '@/src/components/ui/button';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Toaster } from '@/src/components/ui/sonner';
+
+const DiscoverView = React.lazy(() =>
+  import('@/src/components/views/DiscoverView').then((mod) => ({
+    default: mod.DiscoverView,
+  }))
+);
 
 const LeaderboardView = React.lazy(() =>
   import('@/src/components/views/LeaderboardView').then((mod) => ({
@@ -52,6 +60,8 @@ export function App() {
     restoreSeed,
     importJson,
   } = usePlaces();
+
+  const discover = useDiscoverPlaces(places);
 
   const [activeView, setActiveView] = useState<AppView>('explore');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -141,15 +151,23 @@ export function App() {
     setDetailPlaceId(randomItem.id);
   };
 
-  const handleOpenAdd = () => {
+  const handleOpenAdd = useCallback(() => {
     setEditingPlace(null);
     setIsFormOpen(true);
-  };
+  }, []);
 
-  const handleOpenEdit = (place: PlaceItem) => {
+  const handleOpenEdit = useCallback((place: PlaceItem) => {
     setEditingPlace(place);
     setIsFormOpen(true);
-  };
+  }, []);
+
+  const handleOpenDetailByPlace = useCallback((place: PlaceItem) => {
+    setDetailPlaceId(place.id);
+  }, []);
+
+  const handleSelectMapPlace = useCallback((place: PlaceItem) => {
+    setSelectedMapPlace(place);
+  }, []);
 
   const handleFormSubmit = async (values: PlaceFormValues) => {
     if (editingPlace) {
@@ -161,7 +179,7 @@ export function App() {
 
   return (
     <DirectionProvider direction="rtl">
-      <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-background text-foreground transition-colors">
+      <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-background text-foreground">
         <AppHeader
           activeView={activeView}
           onChangeView={setActiveView}
@@ -196,14 +214,26 @@ export function App() {
               />
 
               {!hasActiveFilters && (
-                <PinnedSwiper
-                  places={places}
-                  selectedPlaceId={selectedMapPlace?.id || null}
-                  onSelectPlace={(p) => {
-                    setSelectedMapPlace(p);
-                    setDetailPlaceId(p.id);
-                  }}
-                />
+                <>
+                  <PinnedSwiper
+                    places={places}
+                    selectedPlaceId={selectedMapPlace?.id || null}
+                    onSelectPlace={(p) => {
+                      setSelectedMapPlace(p);
+                      setDetailPlaceId(p.id);
+                    }}
+                  />
+
+                  <DiscoverStrip
+                    places={discover.discoveredPlaces}
+                    loading={discover.loading}
+                    topicId={discover.topicId}
+                    onChangeTopic={discover.setTopicId}
+                    onRefresh={discover.refreshSuggestions}
+                    onOpenDiscoverView={() => setActiveView('discover')}
+                    onQuickAdd={addPlace}
+                  />
+                </>
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -226,8 +256,8 @@ export function App() {
                           key={place.id}
                           place={place}
                           isSelected={selectedMapPlace?.id === place.id}
-                          onSelectOnMap={(p) => setSelectedMapPlace(p)}
-                          onOpenDetail={(p) => setDetailPlaceId(p.id)}
+                          onSelectOnMap={handleSelectMapPlace}
+                          onOpenDetail={handleOpenDetailByPlace}
                           onEditPlace={handleOpenEdit}
                           onToggleVisited={toggleVisited}
                         />
@@ -266,13 +296,37 @@ export function App() {
                   <InteractiveMap
                     places={filteredPlaces}
                     selectedPlace={selectedMapPlace}
-                    onSelectPlace={(p) => setSelectedMapPlace(p)}
-                    onOpenDetail={(p) => setDetailPlaceId(p.id)}
-                    isDark={isDark}
+                    onSelectPlace={handleSelectMapPlace}
+                    onOpenDetail={handleOpenDetailByPlace}
                   />
                 </div>
               </div>
             </div>
+          )}
+
+          {activeView === 'discover' && (
+            <Suspense
+              fallback={
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <Skeleton key={i} className="h-64 w-full rounded-2xl" />
+                  ))}
+                </div>
+              }
+            >
+              <DiscoverView
+                places={discover.discoveredPlaces}
+                loading={discover.loading}
+                error={discover.error}
+                topicId={discover.topicId}
+                searchQuery={discover.searchQuery}
+                onChangeTopic={discover.setTopicId}
+                onSearchChange={discover.setSearchQuery}
+                onRefresh={discover.refreshSuggestions}
+                onRetry={discover.retryFetch}
+                onQuickAdd={addPlace}
+              />
+            </Suspense>
           )}
 
           {activeView === 'map' && (
@@ -295,9 +349,8 @@ export function App() {
                 <InteractiveMap
                   places={filteredPlaces}
                   selectedPlace={selectedMapPlace}
-                  onSelectPlace={(p) => setSelectedMapPlace(p)}
-                  onOpenDetail={(p) => setDetailPlaceId(p.id)}
-                  isDark={isDark}
+                  onSelectPlace={handleSelectMapPlace}
+                  onOpenDetail={handleOpenDetailByPlace}
                 />
               </div>
             </div>
@@ -357,7 +410,6 @@ export function App() {
           onSubmit={handleFormSubmit}
           existingFriends={existingFriends}
           initialData={editingPlace}
-          isDark={isDark}
         />
 
         <PlaceDetailDialog

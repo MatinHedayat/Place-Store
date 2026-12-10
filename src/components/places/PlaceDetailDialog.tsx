@@ -24,13 +24,13 @@ import {
   getNavigationLinks,
 } from '@/src/utils/imageCompressor';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/src/components/ui/dialog';
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+} from '@/src/components/ui/drawer';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
@@ -55,7 +55,7 @@ type PlaceDetailDialogProps = {
 };
 
 export function PlaceDetailDialog({
-  place,
+  place: placeProp,
   onClose,
   onEditPlace,
   onToggleVisited,
@@ -66,6 +66,11 @@ export function PlaceDetailDialog({
   onDeletePlace,
   existingFriends,
 }: PlaceDetailDialogProps) {
+  const lastPlaceRef = useRef<PlaceItem | null>(null);
+  if (placeProp) {
+    lastPlaceRef.current = placeProp;
+  }
+  const place = placeProp ?? lastPlaceRef.current;
   const [selectedUser, setSelectedUser] = useState('علی');
   const [isCustomUser, setIsCustomUser] = useState(false);
   const [customUser, setCustomUser] = useState('');
@@ -93,7 +98,7 @@ export function PlaceDetailDialog({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place?.id]);
+  }, [placeProp?.id]);
 
   if (!place) return null;
 
@@ -191,9 +196,9 @@ export function PlaceDetailDialog({
   };
 
   return (
-    <Dialog open={Boolean(place)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl p-0 overflow-hidden">
-        <DialogHeader className="pr-5 sm:pr-6 pl-14">
+    <Drawer open={Boolean(placeProp)} onOpenChange={(open) => !open && onClose()}>
+      <DrawerContent className="max-w-2xl p-0 overflow-hidden">
+        <DrawerHeader className="pr-5 sm:pr-6 pl-14">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
               <span>
@@ -235,14 +240,14 @@ export function PlaceDetailDialog({
             </div>
           </div>
 
-          <DialogTitle className="text-lg sm:text-xl mt-1">
+          <DrawerTitle className="text-lg sm:text-xl mt-1">
             {place.title}
-          </DialogTitle>
-          <DialogDescription className="flex items-center gap-1.5">
+          </DrawerTitle>
+          <DrawerDescription className="flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>{place.locationName}</span>
-          </DialogDescription>
-        </DialogHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
         <div className="p-5 sm:p-6 space-y-6 flex-1 overflow-y-auto">
           {errorMsg && (
@@ -568,7 +573,7 @@ export function PlaceDetailDialog({
           </div>
         </div>
 
-        <DialogFooter className="justify-between">
+        <DrawerFooter className="justify-between">
           {!confirmDelete ? (
             <Button
               type="button"
@@ -610,8 +615,8 @@ export function PlaceDetailDialog({
           <Button type="button" variant="secondary" onClick={onClose}>
             بستن
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   );
 }

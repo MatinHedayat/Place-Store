@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -150,15 +150,13 @@ type InteractiveMapProps = {
   selectedPlace: PlaceItem | null;
   onSelectPlace: (place: PlaceItem) => void;
   onOpenDetail: (place: PlaceItem) => void;
-  isDark: boolean;
 };
 
-export function InteractiveMap({
+export const InteractiveMap = React.memo(function InteractiveMap({
   places,
   selectedPlace,
   onSelectPlace,
   onOpenDetail,
-  isDark,
 }: InteractiveMapProps) {
   const validPlaces = places.filter((p) => isValidCoordinate(p.lat, p.lng));
 
@@ -172,11 +170,7 @@ export function InteractiveMap({
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url={
-            isDark
-              ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-              : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-          }
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
         <MapUpdater selectedPlace={selectedPlace} />
@@ -289,12 +283,11 @@ export function InteractiveMap({
       </div>
     </div>
   );
-}
+});
 
 type LocationPickerMapProps = {
   lat: number;
   lng: number;
-  isDark?: boolean;
   onChange: (lat: number, lng: number) => void;
 };
 
@@ -335,7 +328,6 @@ function CenterUpdater({ lat, lng }: { lat: number; lng: number }) {
 export function LocationPickerMap({
   lat,
   lng,
-  isDark = false,
   onChange,
 }: LocationPickerMapProps) {
   const [safeLat, safeLng] = safeCenter(lat, lng);
@@ -371,11 +363,7 @@ export function LocationPickerMap({
       >
         <TileLayer
           attribution="&copy; OpenStreetMap"
-          url={
-            isDark
-              ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-              : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-          }
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onChange={onChange} />
         <CenterUpdater lat={safeLat} lng={safeLng} />

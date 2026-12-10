@@ -9,6 +9,7 @@ import {
   Settings,
   Menu,
   Shuffle,
+  Binoculars,
 } from 'lucide-react';
 import { AppView } from '@/src/types';
 import { formatPersianNumber } from '@/src/utils/imageCompressor';
@@ -45,9 +46,15 @@ const NAV_ITEMS: {
 }[] = [
   {
     id: 'explore',
-    label: 'همه پاتوق‌ها',
-    description: 'لیست کامل غذاها و جاهای دیدنی',
+    label: 'پاتوق‌های ما',
+    description: 'لیست غذاها و جاهای پیشنهادی گروه',
     icon: Compass,
+  },
+  {
+    id: 'discover',
+    label: 'کشف دیدنی‌ها',
+    description: 'پیشنهاد خودکار جاهای گردشگری جدید',
+    icon: Binoculars,
   },
   {
     id: 'map',

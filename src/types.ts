@@ -1,6 +1,6 @@
 export type PlaceCategory = 'food' | 'place';
 
-export type AppView = 'explore' | 'map' | 'leaderboard' | 'setup';
+export type AppView = 'explore' | 'discover' | 'map' | 'leaderboard' | 'setup';
 
 export type CategoryFilter = 'all' | PlaceCategory;
 export type StatusFilter = 'all' | 'pending' | 'visited';
@@ -51,4 +51,23 @@ export type NeighborhoodPreset = {
   lat: number;
   lng: number;
   city: string;
+};
+
+export type DiscoverTopicId =
+  | 'tehran-sights'
+  | 'tehran-parks'
+  | 'museums'
+  | 'north-gilan'
+  | 'iran-highlights';
+
+export type DiscoveredPlace = {
+  pageId: number;
+  title: string;
+  description: string;
+  locationLabel: string;
+  lat: number;
+  lng: number;
+  imageUrl?: string;
+  wikiUrl: string;
+  topicId: DiscoverTopicId;
 };

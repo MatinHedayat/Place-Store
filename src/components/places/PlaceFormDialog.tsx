@@ -19,13 +19,13 @@ import {
 } from '@/src/utils/imageCompressor';
 import { LocationPickerMap } from './InteractiveMap';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/src/components/ui/dialog';
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+} from '@/src/components/ui/drawer';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Textarea } from '@/src/components/ui/textarea';
@@ -40,7 +40,6 @@ type PlaceFormDialogProps = {
   onSubmit: (values: PlaceFormValues) => Promise<void>;
   existingFriends: string[];
   initialData?: PlaceItem | null;
-  isDark?: boolean;
 };
 
 export function PlaceFormDialog({
@@ -49,7 +48,6 @@ export function PlaceFormDialog({
   onSubmit,
   existingFriends,
   initialData,
-  isDark = false,
 }: PlaceFormDialogProps) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<PlaceCategory>('food');
@@ -237,16 +235,16 @@ export function PlaceFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl p-0 overflow-hidden">
-        <DialogHeader>
-          <DialogTitle>
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="max-w-xl p-0 overflow-hidden">
+        <DrawerHeader>
+          <DrawerTitle>
             {initialData ? 'ویرایش پاتوق' : 'یه جای جدید معرفی کن'}
-          </DialogTitle>
-          <DialogDescription>
+          </DrawerTitle>
+          <DrawerDescription>
             مشخصات غذا یا مکان رو بنویس و پینش رو روی نقشه بذار
-          </DialogDescription>
-        </DialogHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           <div className="p-5 sm:p-6 space-y-6 flex-1 overflow-y-auto">
@@ -378,7 +376,6 @@ export function PlaceFormDialog({
               <LocationPickerMap
                 lat={lat}
                 lng={lng}
-                isDark={isDark}
                 onChange={(newLat, newLng) => {
                   setLat(newLat);
                   setLng(newLng);
@@ -496,7 +493,7 @@ export function PlaceFormDialog({
             </div>
           </div>
 
-          <DialogFooter>
+          <DrawerFooter>
             <Button
               type="button"
               variant="ghost"
@@ -510,9 +507,9 @@ export function PlaceFormDialog({
                 {initialData ? 'ذخیره تغییرات' : 'اضافه کن به لیست'}
               </span>
             </Button>
-          </DialogFooter>
+          </DrawerFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </DrawerContent>
+    </Drawer>
   );
 }

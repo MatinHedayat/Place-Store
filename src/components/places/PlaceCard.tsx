@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   MapPin,
   Star,
@@ -28,7 +29,7 @@ type PlaceCardProps = {
   onToggleVisited: (place: PlaceItem) => void;
 };
 
-export function PlaceCard({
+export const PlaceCard = React.memo(function PlaceCard({
   place,
   isSelected,
   onSelectOnMap,
@@ -216,4 +217,4 @@ export function PlaceCard({
       </CardFooter>
     </Card>
   );
-}
+});

@@ -171,6 +171,13 @@
   }
 }
 
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition-property: none !important;
+  transition-duration: 0s !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

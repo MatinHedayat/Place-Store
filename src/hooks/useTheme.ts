@@ -1,8 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useLayoutEffect } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_KEY = 'patoghyab-theme';
+
+function applyThemeClass(theme: ThemeMode) {
+  const root = document.documentElement;
+  if (theme === 'dark') {
+    root.classList.add('dark');
+    root.style.colorScheme = 'dark';
+  } else {
+    root.classList.remove('dark');
+    root.style.colorScheme = 'light';
+  }
+}
 
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -14,20 +25,26 @@ export function useTheme() {
       : 'light';
   });
 
+  useLayoutEffect(() => {
+    applyThemeClass(theme);
+  }, [theme]);
+
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-      root.style.colorScheme = 'dark';
-    } else {
-      root.classList.remove('dark');
-      root.style.colorScheme = 'light';
-    }
     window.localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
+    const root = document.documentElement;
+    // Temporarily suppress simultaneous CSS color transitions across cards/buttons to prevent frame drops
+    root.classList.add('theme-switching');
+
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
   }, []);
 
   return {
