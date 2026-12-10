@@ -237,7 +237,7 @@ export function SetupGuideView({
             </p>
             <pre
               dir="ltr"
-              className="p-4 rounded-xl bg-stone-950 text-stone-200 text-xs font-mono max-w-full overflow-x-auto leading-relaxed border border-border"
+              className="p-4 rounded-xl bg-zinc-950 text-zinc-100 text-xs font-mono max-w-full overflow-x-auto leading-relaxed border border-border"
             >
               {JSON.stringify(
                 {

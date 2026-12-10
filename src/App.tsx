@@ -161,16 +161,18 @@ export function App() {
 
   return (
     <DirectionProvider direction="rtl">
-      <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-background text-foreground transition-colors">
+      <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-background text-foreground transition-colors">
         <AppHeader
           activeView={activeView}
           onChangeView={setActiveView}
           isDark={isDark}
           onToggleTheme={toggleTheme}
           onOpenAdd={handleOpenAdd}
+          onRandomPick={handleRandomPick}
+          stats={stats}
         />
 
-        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-24 md:py-8">
+        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-8">
           {activeView === 'explore' && (
             <div className="space-y-6 sm:space-y-7 min-w-0">
               <FilterToolbar
@@ -257,7 +259,7 @@ export function App() {
 
                 {/* Sticky Interactive Map */}
                 <div
-                  className={`lg:col-span-5 lg:sticky lg:top-24 h-[calc(100dvh-250px)] min-h-[380px] lg:h-[calc(100vh-140px)] ${
+                  className={`lg:col-span-5 lg:sticky lg:top-24 h-[calc(100dvh-200px)] min-h-[400px] lg:h-[calc(100vh-130px)] ${
                     mobileView === 'list' ? 'hidden lg:block' : 'block'
                   }`}
                 >
@@ -289,7 +291,7 @@ export function App() {
                 </Button>
               </div>
 
-              <div className="h-[calc(100dvh-260px)] min-h-[420px] md:h-[calc(100dvh-220px)]">
+              <div className="h-[calc(100dvh-210px)] min-h-[440px] md:h-[calc(100dvh-200px)]">
                 <InteractiveMap
                   places={filteredPlaces}
                   selectedPlace={selectedMapPlace}

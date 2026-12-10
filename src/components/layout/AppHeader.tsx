@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Moon,
   Sun,
@@ -6,9 +7,20 @@ import {
   Map as MapIcon,
   Trophy,
   Settings,
+  Menu,
+  Shuffle,
 } from 'lucide-react';
 import { AppView } from '@/src/types';
+import { formatPersianNumber } from '@/src/utils/imageCompressor';
 import { Button } from '@/src/components/ui/button';
+import { Separator } from '@/src/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/src/components/ui/sheet';
 import { cn } from '@/src/lib/utils';
 
 type AppHeaderProps = {
@@ -17,18 +29,44 @@ type AppHeaderProps = {
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenAdd: () => void;
+  onRandomPick: () => void;
+  stats: {
+    total: number;
+    visited: number;
+    pending: number;
+  };
 };
 
 const NAV_ITEMS: {
   id: AppView;
   label: string;
-  mobileLabel: string;
+  description: string;
   icon: typeof Compass;
 }[] = [
-  { id: 'explore', label: 'همه پاتوق‌ها', mobileLabel: 'پاتوق‌ها', icon: Compass },
-  { id: 'map', label: 'نقشه کامل', mobileLabel: 'نقشه', icon: MapIcon },
-  { id: 'leaderboard', label: 'برترین‌ها و آمار', mobileLabel: 'برترین‌ها', icon: Trophy },
-  { id: 'setup', label: 'تنظیمات و دیپلوی', mobileLabel: 'تنظیمات', icon: Settings },
+  {
+    id: 'explore',
+    label: 'همه پاتوق‌ها',
+    description: 'لیست کامل غذاها و جاهای دیدنی',
+    icon: Compass,
+  },
+  {
+    id: 'map',
+    label: 'نقشه کامل',
+    description: 'مشاهده همه پین‌ها روی نقشه',
+    icon: MapIcon,
+  },
+  {
+    id: 'leaderboard',
+    label: 'برترین‌ها و آمار',
+    description: 'محبوب‌ترین‌ها و پایه‌ترین‌های گروه',
+    icon: Trophy,
+  },
+  {
+    id: 'setup',
+    label: 'تنظیمات و دیپلوی',
+    description: 'بکاپ لیست و راهنمای ورسل',
+    icon: Settings,
+  },
 ];
 
 export function AppHeader({
@@ -37,22 +75,44 @@ export function AppHeader({
   isDark,
   onToggleTheme,
   onOpenAdd,
+  onRandomPick,
+  stats,
 }: AppHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleSelectView = (view: AppView) => {
+    onChangeView(view);
+    setMenuOpen(false);
+  };
+
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 h-14 md:h-16">
-          {/* Zone 1: Single text element wordmark */}
-          <button
-            type="button"
-            onClick={() => onChangeView('explore')}
-            className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground hover:text-primary transition-colors cursor-pointer whitespace-nowrap"
-          >
-            پاتوق‌یاب
-          </button>
+          {/* Zone 1: Mobile Menu Trigger + Brand Wordmark */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setMenuOpen(true)}
+              aria-label="باز کردن منو"
+              className="lg:hidden h-10 w-10"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => onChangeView('explore')}
+              className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground hover:text-primary transition-colors cursor-pointer whitespace-nowrap"
+            >
+              پاتوق‌یاب
+            </button>
+          </div>
 
           {/* Zone 2: Desktop single-line text navigation links */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-8">
             {NAV_ITEMS.map((item) => {
               const isActive = activeView === item.id;
               return (
@@ -69,7 +129,7 @@ export function AppHeader({
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute inset-x-0 -bottom-[17px] h-0.5 bg-primary rounded-full" />
+                    <span className="absolute inset-x-0 -bottom-[19px] h-0.5 bg-primary rounded-full" />
                   )}
                 </button>
               );
@@ -77,7 +137,7 @@ export function AppHeader({
           </nav>
 
           {/* Zone 3: Theme Toggle & Primary Action */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               type="button"
               variant="outline"
@@ -85,7 +145,7 @@ export function AppHeader({
               onClick={onToggleTheme}
               aria-label={isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
               title={isDark ? 'حالت روشن' : 'حالت تاریک'}
-              className="h-10 w-10 md:h-11 md:w-11"
+              className="h-10 w-10 md:h-10 md:w-10"
             >
               {isDark ? (
                 <Sun className="h-4 w-4 text-amber-400" />
@@ -97,7 +157,7 @@ export function AppHeader({
             <Button
               type="button"
               onClick={onOpenAdd}
-              className="h-10 md:h-11 px-3.5 sm:px-5"
+              className="h-10 px-3.5 sm:px-4.5"
             >
               <Plus className="h-4 w-4" />
               <span>پاتوق جدید</span>
@@ -106,41 +166,119 @@ export function AppHeader({
         </div>
       </header>
 
-      {/* Mobile Fixed Bottom Thumb-Zone Navigation */}
-      <nav
-        aria-label="منوی اصلی موبایل"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="grid grid-cols-4 h-16 items-center px-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeView === item.id;
-            return (
-              <button
-                key={item.id}
+      {/* Slide-over Navigation Menu Sheet for maximum mobile/tablet viewport space */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>پاتوق‌یاب</SheetTitle>
+            <SheetDescription>
+              لیست اشتراکی شکم‌گردی و گردشگری گروه
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-5">
+            {/* Navigation Links */}
+            <nav className="space-y-1.5" aria-label="منوی صفحات">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeView === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectView(item.id)}
+                    className={cn(
+                      'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-right transition-colors cursor-pointer',
+                      isActive
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-foreground hover:bg-secondary'
+                    )}
+                  >
+                    <Icon
+                      className={cn(
+                        'h-4.5 w-4.5 shrink-0',
+                        isActive ? 'text-primary-foreground' : 'text-muted-foreground'
+                      )}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold leading-snug">
+                        {item.label}
+                      </div>
+                      <div
+                        className={cn(
+                          'text-[11px] truncate mt-0.5',
+                          isActive
+                            ? 'text-primary-foreground/85'
+                            : 'text-muted-foreground'
+                        )}
+                      >
+                        {item.description}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <Separator />
+
+            {/* Quick Actions */}
+            <div className="space-y-2.5">
+              <Button
                 type="button"
-                onClick={() => onChangeView(item.id)}
-                className={cn(
-                  'flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-xl transition-colors cursor-pointer',
-                  isActive
-                    ? 'text-primary font-bold'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
+                className="w-full justify-start gap-2.5"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAdd();
+                }}
               >
-                <Icon
-                  className={cn(
-                    'h-5 w-5 transition-transform',
-                    isActive && 'scale-110'
+                <Plus className="h-4 w-4" />
+                <span>ثبت پاتوق جدید</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full justify-start gap-2.5"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onChangeView('explore');
+                  onRandomPick();
+                }}
+              >
+                <Shuffle className="h-4 w-4 text-primary" />
+                <span>شانسی بگو کجا بریم!</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-between"
+                onClick={onToggleTheme}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  {isDark ? (
+                    <Sun className="h-4 w-4 text-amber-400" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-muted-foreground" />
                   )}
-                />
-                <span className="text-[11px] leading-none whitespace-nowrap">
-                  {item.mobileLabel}
+                  <span>{isDark ? 'حالت روشن' : 'حالت تاریک'}</span>
                 </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+                <span className="text-xs text-muted-foreground">
+                  {isDark ? 'تیره' : 'روشن'}
+                </span>
+              </Button>
+            </div>
+          </div>
+
+          <div className="p-4 border-t border-border bg-muted/40 text-xs text-muted-foreground flex items-center justify-between tabular-nums">
+            <span>کل لیست: {formatPersianNumber(stats.total)} پاتوق</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+              {formatPersianNumber(stats.visited)} رفتیم
+            </span>
+          </div>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

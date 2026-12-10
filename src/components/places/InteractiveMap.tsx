@@ -46,12 +46,12 @@ function createCustomIcon(
   const bgColor = isVisited
     ? '#16a34a'
     : category === 'food'
-      ? '#d92638'
+      ? '#dc2626'
       : '#0284c7';
 
   const scale = isSelected ? 'scale(1.18)' : 'scale(1)';
   const ring = isSelected
-    ? '0 0 0 5px rgba(217, 38, 56, 0.35)'
+    ? '0 0 0 5px rgba(220, 38, 38, 0.35)'
     : '0 4px 12px rgba(0,0,0,0.24)';
   const symbol = isVisited ? '✓' : category === 'food' ? '🍕' : '🌲';
 
@@ -273,7 +273,7 @@ export function InteractiveMap({
       {/* Map Legend */}
       <div className="absolute bottom-3.5 right-3.5 z-20 rounded-xl border border-border bg-card/95 backdrop-blur-md px-3.5 py-2 shadow-sm flex items-center gap-3 text-xs text-card-foreground">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#d92638] inline-block" />
+          <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
           <span>غذا</span>
         </div>
         <span className="text-border">·</span>
@@ -346,7 +346,7 @@ export function LocationPickerMap({
       <div style="
         width: 34px;
         height: 34px;
-        background: #d92638;
+        background: #dc2626;
         border: 3px solid #ffffff;
         border-radius: 9999px;
         display: flex;

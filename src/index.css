@@ -5,49 +5,121 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-ExtraBlack.woff2') format('woff2');
+  font-weight: 950;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./iran-sans-x/IRANSansX-Heavy.woff2') format('woff2');
+  font-weight: 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --background: #fcf9f8;
-  --foreground: #191314;
+  --background: #ffffff;
+  --foreground: #09090b;
   --card: #ffffff;
-  --card-foreground: #191314;
+  --card-foreground: #09090b;
   --popover: #ffffff;
-  --popover-foreground: #191314;
-  --primary: #d92638;
-  --primary-foreground: #ffffff;
-  --secondary: #f4eded;
-  --secondary-foreground: #2a2122;
-  --muted: #f6f1f1;
-  --muted-foreground: #736667;
-  --accent: #fff0f2;
-  --accent-foreground: #b91c2e;
-  --destructive: #b91c1c;
+  --popover-foreground: #09090b;
+  --primary: #dc2626;
+  --primary-foreground: #fef2f2;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #e8dede;
-  --input: #e0d3d4;
-  --ring: #d92638;
-  --radius: 0.875rem;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #dc2626;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: #110e0e;
-  --foreground: #f8f4f4;
-  --card: #1a1516;
-  --card-foreground: #f8f4f4;
-  --popover: #1e1819;
-  --popover-foreground: #f8f4f4;
-  --primary: #f43f5e;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111114;
+  --card-foreground: #fafafa;
+  --popover: #111114;
+  --popover-foreground: #fafafa;
+  --primary: #ef4444;
   --primary-foreground: #ffffff;
-  --secondary: #282021;
-  --secondary-foreground: #ece4e4;
-  --muted: #221b1c;
-  --muted-foreground: #ad9e9f;
-  --accent: #35181d;
-  --accent-foreground: #fda4af;
-  --destructive: #ef4444;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #322728;
-  --input: #362a2b;
-  --ring: #f43f5e;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #ef4444;
 }
 
 @theme inline {
@@ -74,7 +146,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IRANSansX', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -82,16 +154,17 @@
     border-color: var(--border);
   }
 
+  /* Use overflow-x: clip instead of hidden so position: sticky works on header and map */
   html,
   body {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    font-family: 'IRANSansX', system-ui, -apple-system, sans-serif;
     direction: rtl;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -118,7 +191,7 @@
 }
 
 .leaflet-container {
-  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
+  font-family: 'IRANSansX', system-ui, -apple-system, sans-serif !important;
   z-index: 10;
   background: var(--muted);
 }
@@ -127,9 +200,9 @@
   background: var(--popover) !important;
   color: var(--popover-foreground) !important;
   border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
+  border-radius: 14px !important;
   padding: 2px !important;
-  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.25) !important;
 }
 
 .leaflet-popup-tip {
@@ -140,5 +213,5 @@
   margin: 12px 14px !important;
   direction: rtl;
   text-align: right;
-  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
+  font-family: 'IRANSansX', system-ui, -apple-system, sans-serif !important;
 }
