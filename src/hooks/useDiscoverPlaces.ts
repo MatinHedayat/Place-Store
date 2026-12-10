@@ -11,25 +11,32 @@ export type DiscoverTopicMeta = {
 
 export const DISCOVER_TOPICS: DiscoverTopicMeta[] = [
   {
+    id: 'cafes-restaurants',
+    label: 'کافه‌ها و رستوران‌ها',
+    locationLabel: 'تهران',
+    categoryTitle: 'رده:رستوران‌های تهران',
+    fallbackQuery: 'رستوران و کافه محبوب تهران',
+  },
+  {
+    id: 'food-spots',
+    label: 'کافه و فست‌فود دنج',
+    locationLabel: 'تهران',
+    categoryTitle: 'رده:کافه‌های تهران',
+    fallbackQuery: 'بهترین کافه ها و رستوران های تهران',
+  },
+  {
     id: 'tehran-sights',
-    label: 'تهران‌گردی',
+    label: 'جاهای دیدنی و تفریحی',
     locationLabel: 'تهران',
     categoryTitle: 'رده:جاذبه‌های گردشگری تهران',
-    fallbackQuery: 'جاذبه‌های گردشگری تهران',
+    fallbackQuery: 'جاهای دیدنی و جاذبه‌های گردشگری تهران',
   },
   {
     id: 'tehran-parks',
-    label: 'بوستان و طبیعت',
+    label: 'بوستان و فضای سبز',
     locationLabel: 'تهران و اطراف',
     categoryTitle: 'رده:بوستان‌های تهران',
-    fallbackQuery: 'پارک و بوستان تهران',
-  },
-  {
-    id: 'museums',
-    label: 'کاخ و موزه',
-    locationLabel: 'تهران',
-    categoryTitle: 'رده:موزه‌های تهران',
-    fallbackQuery: 'کاخ موزه تهران',
+    fallbackQuery: 'پارک و بوستان و فضای سبز تهران',
   },
   {
     id: 'north-gilan',
@@ -37,13 +44,6 @@ export const DISCOVER_TOPICS: DiscoverTopicMeta[] = [
     locationLabel: 'شمال ایران',
     categoryTitle: 'رده:جاذبه‌های گردشگری استان گیلان',
     fallbackQuery: 'جاذبه‌های گردشگری گیلان و مازندران',
-  },
-  {
-    id: 'iran-highlights',
-    label: 'دیدنی‌های ایران',
-    locationLabel: 'ایران',
-    categoryTitle: 'رده:جاذبه‌های گردشگری ایران',
-    fallbackQuery: 'جاذبه‌های گردشگری ایران',
   },
 ];
 
@@ -65,7 +65,8 @@ const WIKI_ENDPOINT = 'https://fa.wikipedia.org/w/api.php';
 
 async function queryWikipediaPlaces(
   topic: DiscoverTopicMeta,
-  customQuery: string
+  customQuery: string,
+  shuffleSeed: number
 ): Promise<DiscoveredPlace[]> {
   const trimmedQuery = customQuery.trim();
   const params = new URLSearchParams({
@@ -82,13 +83,14 @@ async function queryWikipediaPlaces(
 
   if (trimmedQuery) {
     params.set('generator', 'search');
-    params.set('gsrsearch', `${trimmedQuery} جاذبه گردشگری OR مکان دیدنی OR بوستان OR کاخ OR موزه`);
-    params.set('gsrlimit', '24');
+    params.set('gsrsearch', `${trimmedQuery} رستوران OR کافه OR فست‌فود OR جاذبه گردشگری OR مکان دیدنی`);
+    params.set('gsrlimit', '30');
+    params.set('gsroffset', String((shuffleSeed * 10) % 60));
   } else {
     params.set('generator', 'categorymembers');
     params.set('gcmtitle', topic.categoryTitle);
     params.set('gcmtype', 'page');
-    params.set('gcmlimit', '30');
+    params.set('gcmlimit', '40');
   }
 
   const res = await fetch(`${WIKI_ENDPOINT}?${params.toString()}`);
@@ -96,15 +98,14 @@ async function queryWikipediaPlaces(
     throw new Error('خطا در دریافت پیشنهادهای گردشگری');
   }
   const data = await res.json();
-  const pagesObj: Record<string, WikiPageRaw> | undefined = data?.query?.pages;
+  let pagesObj: Record<string, WikiPageRaw> | undefined = data?.query?.pages;
 
-  if (!pagesObj && trimmedQuery) {
-    // Retry with plain query without tourism keywords if strict search returned empty
+  if ((!pagesObj || Object.keys(pagesObj).length === 0) && trimmedQuery) {
     const fallbackParams = new URLSearchParams({
       action: 'query',
       generator: 'search',
       gsrsearch: trimmedQuery,
-      gsrlimit: '20',
+      gsrlimit: '25',
       prop: 'coordinates|pageimages|extracts|info',
       exintro: '1',
       explaintext: '1',
@@ -116,7 +117,7 @@ async function queryWikipediaPlaces(
     });
     const fallbackRes = await fetch(`${WIKI_ENDPOINT}?${fallbackParams.toString()}`);
     const fallbackData = await fallbackRes.json();
-    return normalizeWikiPages(fallbackData?.query?.pages, topic, trimmedQuery);
+    pagesObj = fallbackData?.query?.pages;
   }
 
   return normalizeWikiPages(pagesObj, topic, trimmedQuery);
@@ -132,7 +133,7 @@ function normalizeWikiPages(
   const list: DiscoveredPlace[] = [];
   for (const page of Object.values(pagesObj)) {
     const title = (page.title || '').trim();
-    if (!title || title.startsWith('فهرست ') || title.startsWith('رده:')) {
+    if (!title || title.startsWith('فهرست ') || title.startsWith('رده:') || title.startsWith('الگو:')) {
       continue;
     }
 
@@ -146,7 +147,7 @@ function normalizeWikiPages(
     }
 
     const description = (page.extract || '').trim();
-    if (description.length < 25) continue;
+    if (description.length < 20) continue;
 
     list.push({
       pageId: page.pageid,
@@ -167,7 +168,7 @@ function normalizeWikiPages(
 }
 
 export function useDiscoverPlaces(existingPlaces: PlaceItem[]) {
-  const [topicId, setTopicId] = useState<DiscoverTopicId>('tehran-sights');
+  const [topicId, setTopicId] = useState<DiscoverTopicId>('cafes-restaurants');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [debouncedQuery, setDebouncedQuery] = useState<string>('');
   const [rawResults, setRawResults] = useState<DiscoveredPlace[]>([]);
@@ -178,7 +179,7 @@ export function useDiscoverPlaces(existingPlaces: PlaceItem[]) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedQuery(searchQuery);
-    }, 450);
+    }, 400);
     return () => window.clearTimeout(timer);
   }, [searchQuery]);
 
@@ -188,20 +189,19 @@ export function useDiscoverPlaces(existingPlaces: PlaceItem[]) {
     setLoading(true);
     setError('');
     try {
-      const results = await queryWikipediaPlaces(topic, debouncedQuery);
+      const results = await queryWikipediaPlaces(topic, debouncedQuery, shuffleSeed);
       setRawResults(results);
     } catch {
-      setError('الان نتونستیم به سرویس جستجوی جاهای دیدنی وصل بشیم.');
+      setError('الان نتونستیم به سرویس پیشنهادها متصل بشیم.');
     } finally {
       setLoading(false);
     }
-  }, [topicId, debouncedQuery]);
+  }, [topicId, debouncedQuery, shuffleSeed]);
 
   useEffect(() => {
     fetchPlaces();
   }, [fetchPlaces]);
 
-  // Exclude items already present in the user's personal group list
   const discoveredPlaces = useMemo(() => {
     const normalizedExisting = existingPlaces.map((p) =>
       p.title.trim().toLowerCase()
@@ -215,20 +215,11 @@ export function useDiscoverPlaces(existingPlaces: PlaceItem[]) {
       );
     });
 
-    if (shuffleSeed === 0) {
-      // Prioritize items with photos first on initial load
-      return [...fresh].sort((a, b) => {
-        if (Boolean(a.imageUrl) !== Boolean(b.imageUrl)) {
-          return a.imageUrl ? -1 : 1;
-        }
-        return 0;
-      });
-    }
-
-    // Rotate/shuffle order when user clicks refresh
+    // Shuffle / rotate based on shuffleSeed so every refresh gives a completely new arrangement
     return [...fresh].sort((a, b) => {
-      const hashA = ((a.pageId + shuffleSeed * 31) % 97) - ((b.pageId + shuffleSeed * 17) % 97);
-      return hashA;
+      const hashA = Math.sin(a.pageId + shuffleSeed * 99) * 10000;
+      const hashB = Math.sin(b.pageId + shuffleSeed * 99) * 10000;
+      return (hashA - Math.floor(hashA)) - (hashB - Math.floor(hashB));
     });
   }, [rawResults, existingPlaces, shuffleSeed]);
 

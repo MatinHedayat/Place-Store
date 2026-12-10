@@ -70,7 +70,17 @@ export function usePlaces() {
           return {
             id: docSnap.id,
             title: String(data.title || ''),
-            category: data.category === 'place' ? 'place' : 'food',
+            category: [
+              'food',
+              'cafe',
+              'nature',
+              'sights',
+              'entertainment',
+              'other',
+              'place',
+            ].includes(data.category)
+              ? data.category
+              : 'food',
             locationName: String(data.locationName || ''),
             lat:
               typeof data.lat === 'number' && Number.isFinite(data.lat)

@@ -39,21 +39,33 @@ function safeCenter(lat: unknown, lng: unknown): [number, number] {
 }
 
 function createCustomIcon(
-  category: 'food' | 'place',
+  category: string,
   isVisited: boolean,
   isSelected: boolean
 ) {
   const bgColor = isVisited
     ? '#16a34a'
-    : category === 'food'
+    : category === 'food' || category === 'cafe'
       ? '#dc2626'
-      : '#0284c7';
+      : category === 'nature'
+        ? '#15803d'
+        : '#0284c7';
 
   const scale = isSelected ? 'scale(1.18)' : 'scale(1)';
   const ring = isSelected
     ? '0 0 0 5px rgba(220, 38, 38, 0.35)'
     : '0 4px 12px rgba(0,0,0,0.24)';
-  const symbol = isVisited ? '✓' : category === 'food' ? '🍕' : '🌲';
+  const symbol = isVisited
+    ? '✓'
+    : category === 'cafe'
+      ? '☕'
+      : category === 'food'
+        ? '🍕'
+        : category === 'nature'
+          ? '🌳'
+          : category === 'sights'
+            ? '🏛️'
+            : '✨';
 
   return L.divIcon({
     className: 'custom-leaflet-pin',

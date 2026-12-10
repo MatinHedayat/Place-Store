@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Moon,
   Sun,
@@ -25,8 +26,6 @@ import {
 import { cn } from '@/src/lib/utils';
 
 type AppHeaderProps = {
-  activeView: AppView;
-  onChangeView: (view: AppView) => void;
   isDark: boolean;
   onToggleTheme: () => void;
   onOpenAdd: () => void;
@@ -40,36 +39,42 @@ type AppHeaderProps = {
 
 const NAV_ITEMS: {
   id: AppView;
+  path: string;
   label: string;
   description: string;
   icon: typeof Compass;
 }[] = [
   {
     id: 'explore',
+    path: '/',
     label: 'پاتوق‌های ما',
     description: 'لیست غذاها و جاهای پیشنهادی گروه',
     icon: Compass,
   },
   {
     id: 'discover',
+    path: '/discover',
     label: 'کشف دیدنی‌ها',
     description: 'پیشنهاد خودکار جاهای گردشگری جدید',
     icon: Binoculars,
   },
   {
     id: 'map',
+    path: '/map',
     label: 'نقشه کامل',
     description: 'مشاهده همه پین‌ها روی نقشه',
     icon: MapIcon,
   },
   {
     id: 'leaderboard',
+    path: '/leaderboard',
     label: 'برترین‌ها و آمار',
     description: 'محبوب‌ترین‌ها و پایه‌ترین‌های گروه',
     icon: Trophy,
   },
   {
     id: 'setup',
+    path: '/setup',
     label: 'تنظیمات و دیپلوی',
     description: 'بکاپ لیست و راهنمای ورسل',
     icon: Settings,
@@ -77,8 +82,6 @@ const NAV_ITEMS: {
 ];
 
 export function AppHeader({
-  activeView,
-  onChangeView,
   isDark,
   onToggleTheme,
   onOpenAdd,
@@ -86,9 +89,13 @@ export function AppHeader({
   stats,
 }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const handleSelectView = (view: AppView) => {
-    onChangeView(view);
+  const currentPath = location.pathname;
+
+  const handleSelectPath = (path: string) => {
+    navigate(path);
     setMenuOpen(false);
   };
 
@@ -111,7 +118,7 @@ export function AppHeader({
 
             <button
               type="button"
-              onClick={() => onChangeView('explore')}
+              onClick={() => handleSelectPath('/')}
               className="text-lg sm:text-xl font-extrabold tracking-tight text-foreground hover:text-primary transition-colors cursor-pointer whitespace-nowrap"
             >
               پاتوق‌یاب
@@ -121,12 +128,12 @@ export function AppHeader({
           {/* Zone 2: Desktop single-line text navigation links */}
           <nav className="hidden lg:flex items-center gap-8">
             {NAV_ITEMS.map((item) => {
-              const isActive = activeView === item.id;
+              const isActive = currentPath === item.path;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => onChangeView(item.id)}
+                  onClick={() => handleSelectPath(item.path)}
                   className={cn(
                     'relative py-1.5 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap',
                     isActive
@@ -173,7 +180,7 @@ export function AppHeader({
         </div>
       </header>
 
-      {/* Slide-over Navigation Menu Sheet for maximum mobile/tablet viewport space */}
+      {/* Slide-over Navigation Menu Sheet */}
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent side="right">
           <SheetHeader>
@@ -184,16 +191,15 @@ export function AppHeader({
           </SheetHeader>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-5">
-            {/* Navigation Links */}
             <nav className="space-y-1.5" aria-label="منوی صفحات">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeView === item.id;
+                const isActive = currentPath === item.path;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleSelectView(item.id)}
+                    onClick={() => handleSelectPath(item.path)}
                     className={cn(
                       'w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-right transition-colors cursor-pointer',
                       isActive
@@ -229,7 +235,6 @@ export function AppHeader({
 
             <Separator />
 
-            {/* Quick Actions */}
             <div className="space-y-2.5">
               <Button
                 type="button"
@@ -249,7 +254,7 @@ export function AppHeader({
                 className="w-full justify-start gap-2.5"
                 onClick={() => {
                   setMenuOpen(false);
-                  onChangeView('explore');
+                  navigate('/');
                   onRandomPick();
                 }}
               >

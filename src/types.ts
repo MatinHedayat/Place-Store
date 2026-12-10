@@ -1,4 +1,11 @@
-export type PlaceCategory = 'food' | 'place';
+export type PlaceCategory =
+  | 'food'
+  | 'cafe'
+  | 'nature'
+  | 'sights'
+  | 'entertainment'
+  | 'other'
+  | 'place';
 
 export type AppView = 'explore' | 'discover' | 'map' | 'leaderboard' | 'setup';
 
@@ -54,11 +61,11 @@ export type NeighborhoodPreset = {
 };
 
 export type DiscoverTopicId =
+  | 'cafes-restaurants'
+  | 'food-spots'
   | 'tehran-sights'
   | 'tehran-parks'
-  | 'museums'
-  | 'north-gilan'
-  | 'iran-highlights';
+  | 'north-gilan';
 
 export type DiscoveredPlace = {
   pageId: number;
