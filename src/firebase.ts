@@ -16,7 +16,7 @@ export enum OperationType {
   WRITE = 'write',
 }
 
-export interface FirestoreErrorInfo {
+export type FirestoreErrorInfo = {
   error: string;
   operationType: OperationType;
   path: string | null;
@@ -31,7 +31,7 @@ export interface FirestoreErrorInfo {
       email?: string | null;
     }[];
   };
-}
+};
 
 export function handleFirestoreError(
   error: unknown,

@@ -1,27 +1,144 @@
 @import "tailwindcss";
+@import "swiper/css";
+@import "swiper/css/free-mode";
+@import "swiper/css/pagination";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fcf9f8;
+  --foreground: #191314;
+  --card: #ffffff;
+  --card-foreground: #191314;
+  --popover: #ffffff;
+  --popover-foreground: #191314;
+  --primary: #d92638;
+  --primary-foreground: #ffffff;
+  --secondary: #f4eded;
+  --secondary-foreground: #2a2122;
+  --muted: #f6f1f1;
+  --muted-foreground: #736667;
+  --accent: #fff0f2;
+  --accent-foreground: #b91c2e;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e8dede;
+  --input: #e0d3d4;
+  --ring: #d92638;
+  --radius: 0.875rem;
+}
+
+.dark {
+  --background: #110e0e;
+  --foreground: #f8f4f4;
+  --card: #1a1516;
+  --card-foreground: #f8f4f4;
+  --popover: #1e1819;
+  --popover-foreground: #f8f4f4;
+  --primary: #f43f5e;
+  --primary-foreground: #ffffff;
+  --secondary: #282021;
+  --secondary-foreground: #ece4e4;
+  --muted: #221b1c;
+  --muted-foreground: #ad9e9f;
+  --accent: #35181d;
+  --accent-foreground: #fda4af;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #322728;
+  --input: #362a2b;
+  --ring: #f43f5e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
 
 @layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
   body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
     direction: rtl;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.75) !important;
+  opacity: 0.7 !important;
+}
+
+.swiper-pagination-bullet-active {
+  background: var(--primary) !important;
+  opacity: 1 !important;
 }
 
 .leaflet-container {
   font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
   z-index: 10;
+  background: var(--muted);
 }
 
 .leaflet-popup-content-wrapper {
+  background: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border: 1px solid var(--border) !important;
   border-radius: 16px !important;
   padding: 2px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.22) !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--popover) !important;
 }
 
 .leaflet-popup-content {
-  margin: 10px 12px !important;
+  margin: 12px 14px !important;
   direction: rtl;
   text-align: right;
   font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
 }
-

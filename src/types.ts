@@ -1,13 +1,19 @@
 export type PlaceCategory = 'food' | 'place';
 
-export interface FriendRating {
+export type AppView = 'explore' | 'map' | 'leaderboard' | 'setup';
+
+export type CategoryFilter = 'all' | PlaceCategory;
+export type StatusFilter = 'all' | 'pending' | 'visited';
+export type SortOption = 'pinned' | 'rating' | 'newest' | 'votes';
+
+export type FriendRating = {
   userName: string;
   score: number;
   comment?: string;
   createdAt: number;
-}
+};
 
-export interface PlaceItem {
+export type PlaceItem = {
   id: string;
   title: string;
   category: PlaceCategory;
@@ -26,11 +32,23 @@ export interface PlaceItem {
   groupKey: string;
   createdAt: number;
   updatedAt: number;
-}
+};
 
-export interface NeighborhoodPreset {
+export type PlaceFormValues = {
+  title: string;
+  category: PlaceCategory;
+  locationName: string;
+  lat: number;
+  lng: number;
+  suggestedBy: string;
+  isPinned: boolean;
+  notes: string;
+  images: string[];
+};
+
+export type NeighborhoodPreset = {
   name: string;
   lat: number;
   lng: number;
   city: string;
-}
+};
